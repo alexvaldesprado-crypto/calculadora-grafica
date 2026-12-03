@@ -1,8 +1,14 @@
 .venv
+venv
 .git
 .github
+.gitignore
 __pycache__
 *.pyc
 .pytest_cache
+.env
 tests
-README.md
+deploy
+*.md
+Dockerfile
+.dockerignore
