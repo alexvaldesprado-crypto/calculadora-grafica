@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora Gráfica · Grupo 1 Vibe-Coding</title>
+  <meta name="description" content="Calculadora científica y graficadora de funciones hecha con FastAPI por el Grupo 1 Vibe-Coding.">
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/static/logo.svg" alt="Logo Grupo 1 Vibe-Coding" width="44" height="44">
+      <div>
+        <h1>Calculadora Gráfica</h1>
+        <p>Grupo 1 · Vibe-Coding</p>
+      </div>
+    </div>
+    <nav class="top-actions">
+      <a class="ghost" href="/docs" target="_blank" rel="noopener">API docs</a>
+      <button id="theme-toggle" class="icon-btn" aria-label="Cambiar tema" title="Cambiar tema">◐</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <!-- Calculadora -->
+    <section class="card calc" aria-label="Calculadora">
+      <div class="display">
+        <div id="history-line" class="history-line" aria-live="polite">&nbsp;</div>
+        <input id="expr" class="expr" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+               placeholder="Escribe una expresión, p. ej. 2^10 + sqrt(16)" aria-label="Expresión">
+        <div id="result" class="result" aria-live="polite">0</div>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button data-k="sin(" class="fn">sin</button>
+        <button data-k="cos(" class="fn">cos</button>
+        <button data-k="tan(" class="fn">tan</button>
+        <button data-k="sqrt(" class="fn">√</button>
+        <button data-k="^" class="fn">xʸ</button>
+
+        <button data-k="ln(" class="fn">ln</button>
+        <button data-k="log10(" class="fn">log</button>
+        <button data-k="pi" class="fn">π</button>
+        <button data-k="e" class="fn">e</button>
+        <button data-k="!" class="fn">n!</button>
+
+        <button data-k="(" class="op">(</button>
+        <button data-k=")" class="op">)</button>
+        <button data-k="%" class="op">mod</button>
+        <button data-action="back" class="op" aria-label="Borrar">⌫</button>
+        <button data-action="clear" class="danger">AC</button>
+
+        <button data-k="7">7</button>
+        <button data-k="8">8</button>
+        <button data-k="9">9</button>
+        <button data-k="/" class="op">÷</button>
+        <button data-action="ans" class="op">Ans</button>
+
+        <button data-k="4">4</button>
+        <button data-k="5">5</button>
+        <button data-k="6">6</button>
+        <button data-k="*" class="op">×</button>
+        <button data-k="x" class="var" title="Variable para graficar">x</button>
+
+        <button data-k="1">1</button>
+        <button data-k="2">2</button>
+        <button data-k="3">3</button>
+        <button data-k="-" class="op">−</button>
+        <button data-action="plot" class="accent" title="Graficar la expresión">📈</button>
+
+        <button data-k="0" class="wide">0</button>
+        <button data-k=".">.</button>
+        <button data-k="+" class="op">+</button>
+        <button data-action="equals" class="primary">=</button>
+      </div>
+
+      <div class="history">
+        <div class="history-head">
+          <h2>Historial</h2>
+          <button id="clear-history" class="link">Limpiar</button>
+        </div>
+        <ul id="history-list"><li class="empty">Tus cálculos aparecerán aquí</li></ul>
+      </div>
+    </section>
+
+    <!-- Graficador -->
+    <section class="card plotter" aria-label="Graficador de funciones">
+      <div class="plot-head">
+        <h2>Graficador de funciones</h2>
+        <div class="plot-tools">
+          <button id="zoom-in" class="icon-btn" title="Acercar">＋</button>
+          <button id="zoom-out" class="icon-btn" title="Alejar">－</button>
+          <button id="reset-view" class="icon-btn" title="Restablecer vista">⟲</button>
+          <button id="download" class="icon-btn" title="Descargar PNG">⤓</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="plot" aria-label="Gráfica"></canvas>
+        <div id="coords" class="coords" hidden></div>
+        <div id="plot-error" class="plot-error" hidden></div>
+      </div>
+
+      <form id="fn-form" class="fn-form" autocomplete="off">
+        <div id="fn-list" class="fn-list"></div>
+        <div class="fn-actions">
+          <button type="button" id="add-fn" class="ghost">＋ Añadir función</button>
+          <div class="presets">
+            <span>Ejemplos:</span>
+            <button type="button" data-preset="sin(x)">sin(x)</button>
+            <button type="button" data-preset="x^2">x²</button>
+            <button type="button" data-preset="x^3 - 3x">x³−3x</button>
+            <button type="button" data-preset="sin(x)/x">sinc</button>
+            <button type="button" data-preset="exp(-x^2)">gauss</button>
+          </div>
+        </div>
+        <div class="range">
+          <label>x mín <input id="xmin" type="number" step="any" value="-10"></label>
+          <label>x máx <input id="xmax" type="number" step="any" value="10"></label>
+          <button type="submit" class="primary">Graficar</button>
+        </div>
+      </form>
+      <p class="hint">Arrastra para moverte, usa la rueda para hacer zoom. Funciones: sin, cos, tan, asin, acos, atan, sqrt, cbrt, exp, ln, log10, log2, abs, floor, ceil, n!</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <img src="/static/logo.svg" alt="" width="20" height="20">
+    Hecho con FastAPI y mucha vibra · Grupo 1 Vibe-Coding
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
